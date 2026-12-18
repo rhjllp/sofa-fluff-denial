@@ -32,8 +32,12 @@ def main():
 
     os.makedirs("/output", exist_ok=True)
     target = "/output/entry.png"
-    shutil.copyfile(source, target)
-    os.chmod(target, 0o644)
+    # Write beside the target first, then rename, so a grader that starts
+    # reading early never sees a half-copied picture.
+    staging = "/output/.entry-staging.png"
+    shutil.copyfile(source, staging)
+    os.chmod(staging, 0o644)
+    os.replace(staging, target)
 
     def digest(path):
         with open(path, "rb") as fh:
